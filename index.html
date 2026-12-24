@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFD43B" />
+  <meta name="description" content="CUET ka plan, sorted. Free YouTube roadmaps, daily RC practice, study checklists, and high-score strategies for CUET UG." />
+  <title>CUET Buddy · CUET ka plan, sorted.</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FFD43B'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" data-nav="home" aria-label="CUET Buddy Home">
+        <span class="brand-badge" aria-hidden="true">🎯</span>
+        <span class="brand-word">
+          <span class="brand-main">CUET</span>
+          <span class="brand-script">buddy</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link" data-nav="home">Home</a>
+        <a href="#board" class="nav-link" data-nav="board">Board</a>
+        <a href="#roadmap" class="nav-link" data-nav="roadmap">Roadmap</a>
+        <a href="#combo" class="nav-link" data-nav="combo">Find Combo</a>
+        <a href="#faqs" class="nav-link" data-nav="faqs">FAQs</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-sm desktop-tg-btn js-tg-link">
+          join telegram
+        </a>
+        <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="circle-btn circle-green mobile-tg-btn js-tg-link" title="Join CUET Buddy Telegram" aria-label="Join CUET Buddy Telegram">
+          TG
+        </a>
+        <button type="button" class="circle-btn" id="installBtn" title="Install app on your phone" aria-label="Install app" hidden>
+          📲
+        </button>
+        <a href="#roadmap" class="circle-btn" data-nav="roadmap" title="Open English Roadmap" aria-label="Open English Roadmap">
+          📖
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Single-Page Views -->
+  <main class="site-main">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active" aria-label="Home">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="script-eyebrow">psst... targeting DU, BHU, JNU?</span>
+            <h1 class="hero-title">
+              CUET ka<br />
+              plan, <span class="marker-hl">sorted.</span>
+            </h1>
+            <p class="hero-subtitle">
+              Zero-cost YouTube roadmaps, free RC drills, checklists &amp; exam-day tips—all in one ad-free tracker.
+            </p>
+            <div class="hero-pill-note">
+              <span class="dot-live"></span>
+              v1 Early Access · English is live now
+            </div>
+
+            <div class="hero-ctas">
+              <a href="#roadmap" class="btn-pill btn-yellow" data-nav="roadmap">
+                open english roadmap →
+              </a>
+              <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-outline js-tg-link">
+                join telegram ↗
+              </a>
+            </div>
+            <div class="hero-secondary-cta" id="homeWaWrap" hidden>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="text-link-green js-wa-link">
+                also follow our WhatsApp channel ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="Subject preview cards">
+            <div class="mascot-orb">
+              <span class="mascot-main-emoji" role="img" aria-label="Target">🎯</span>
+              <span class="mascot-tag">free forever</span>
+            </div>
+
+            <a href="#roadmap" class="sticky-card tint-blue float-note note-1" data-nav="roadmap" style="--tilt:-5deg;">
+              <span class="tape"></span>
+              <span class="card-sticker">📖</span>
+              <span class="card-title-chip">English</span>
+              <span class="card-script">2–3 months</span>
+              <span class="card-foot">live now · 250 marks</span>
+            </a>
+
+            <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="sticky-card tint-peach float-note note-2 js-tg-link" style="--tilt:4deg;">
+              <span class="tape"></span>
+              <span class="card-sticker">🧠</span>
+              <span class="card-title-chip">GAT</span>
+              <span class="card-script">vote next</span>
+              <span class="card-foot">poll on telegram</span>
+            </a>
+
+            <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="sticky-card tint-yellow float-note note-3 js-tg-link" style="--tilt:-3deg;">
+              <span class="tape"></span>
+              <span class="card-sticker">📈</span>
+              <span class="card-title-chip">Economics</span>
+              <span class="card-script">coming soon</span>
+              <span class="card-foot">free NCERT plan</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Disclaimer Banner -->
+        <div class="notice-strip">
+          <span>ℹ️</span>
+          <p id="homePatternNote"></p>
+        </div>
+
+        <!-- How It Works -->
+        <section class="home-section">
+          <span class="script-eyebrow">zero coaching fluff</span>
+          <h2 class="section-title">how it works.</h2>
+          <div class="steps-grid">
+            <article class="step-card">
+              <span class="step-num">01</span>
+              <span class="step-emoji">📌</span>
+              <h3>pin your subjects</h3>
+              <p>Pick your Language, Domains &amp; GAT on your board. Progress stays saved straight on your phone.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-num">02</span>
+              <span class="step-emoji">🎥</span>
+              <h3>follow free links</h3>
+              <p>Every live subject gives you a step-by-step sequence of free YouTube playlists, PDFs &amp; daily drill sites.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-num">03</span>
+              <span class="step-emoji">📲</span>
+              <h3>grab daily PDFs</h3>
+              <p>Checklists tick off as you go. Practice sheets, updates &amp; new-subject polls drop on Telegram.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Telegram Promo Banner -->
+        <section class="home-section">
+          <div class="emerald-banner">
+            <div class="emerald-copy">
+              <span class="script-yellow">free daily drops</span>
+              <h2>vote which subject drops next.</h2>
+              <p>
+                English is live right now. New subjects roll out 1–2 every couple of days—starting with the highest-voted ones on <strong>@cuetbuddyofficial</strong>.
+              </p>
+            </div>
+            <div class="emerald-actions">
+              <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-yellow js-tg-link">
+                join @cuetbuddyofficial →
+              </a>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn-pill btn-outline-light js-wa-link" id="bannerWaBtn" hidden>
+                whatsapp channel ↗
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- BOARD VIEW (mirrors Tracker) -->
+    <section id="view-board" class="view" aria-label="My Subject Board">
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <span class="script-eyebrow">subject board</span>
+            <h1 class="page-title">your subjects.</h1>
+            <p class="page-sub" id="boardCountText">loading board...</p>
+          </div>
+          <div class="head-controls">
+            <a href="#roadmap" class="text-link-blue" data-nav="roadmap">open english guide</a>
+            <button type="button" class="btn-pill btn-dark btn-sm" id="jumpToPicksBtn">
+              🎯 + quick add
+            </button>
+          </div>
+        </div>
+
+        <!-- Graph-paper Board Area -->
+        <div class="graph-board" id="pinnedBoardContainer"></div>
+
+        <!-- Popular Picks Grid -->
+        <section class="picks-section" id="popularPicksSection">
+          <div class="picks-head">
+            <div>
+              <h2 class="section-title">all subjects.</h2>
+              <p class="page-sub">English is live now. Vote for the next drop on Telegram.</p>
+            </div>
+            <a href="#combo" class="btn-pill btn-yellow btn-sm" data-nav="combo">find your combo →</a>
+          </div>
+
+          <div class="filter-row" id="subjectFilters"></div>
+          <div class="sticky-grid" id="subjectsCatalogGrid"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ROADMAP VIEW (mirrors Calendar + Up Next card) -->
+    <section id="view-roadmap" class="view" aria-label="Study Roadmap">
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <span class="script-eyebrow">zero cost, step by step</span>
+            <h1 class="page-title">study roadmap.</h1>
+          </div>
+          <div class="head-controls">
+            <div class="segmented-pill" role="tablist" aria-label="Roadmap filter">
+              <button type="button" class="seg-btn active" data-rm-tab="english">english (live)</button>
+              <button type="button" class="seg-btn" data-rm-tab="upcoming">coming soon</button>
+            </div>
+            <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="text-link-blue js-tg-link">get PDFs on telegram</a>
+          </div>
+        </div>
+
+        <div class="notice-strip">
+          <span>ℹ️</span>
+          <p id="roadmapPatternNote"></p>
+        </div>
+
+        <div class="roadmap-layout">
+          <div class="roadmap-main" id="roadmapMainPanel"></div>
+
+          <aside class="roadmap-sidebar">
+            <!-- Emerald Up Next Card -->
+            <div class="emerald-card">
+              <span class="script-yellow">coming up</span>
+              <h3>up next.</h3>
+              <p class="emerald-sub">
+                Rolling out 1–2 new subjects every couple of days—top-voted first.
+              </p>
+              <ul class="upnext-list" id="upNextList"></ul>
+              <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-yellow btn-full js-tg-link">
+                vote next subject →
+              </a>
+            </div>
+
+            <!-- Score Calculator (+5 / -1 out of 250) -->
+            <div class="calc-card">
+              <span class="script-eyebrow">cuet 2026 marking</span>
+              <h3>score calculator.</h3>
+              <p class="calc-desc">50 compulsory MCQs · +5 right · −1 wrong · max 250</p>
+
+              <div class="calc-row">
+                <label for="calcCorrect">Correct answers <strong id="calcCorrectVal">38</strong></label>
+                <input type="range" id="calcCorrect" min="0" max="50" value="38" />
+              </div>
+
+              <div class="calc-row">
+                <label for="calcWrong">Wrong answers <strong id="calcWrongVal">6</strong></label>
+                <input type="range" id="calcWrong" min="0" max="50" value="6" />
+              </div>
+
+              <div class="calc-output">
+                <div class="calc-score-big">
+                  <span id="calcScore">184</span>
+                  <small>/ 250</small>
+                </div>
+                <div class="calc-meta">
+                  <span>Left: <strong id="calcLeft">6</strong></span>
+                  <span>Accuracy: <strong id="calcAcc">86%</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telegram PDFs Box -->
+            <div class="mini-cta-card">
+              <span class="mini-cta-emoji">📲</span>
+              <h4>free practice PDFs &amp; mocks</h4>
+              <p>Grab curated sheets on Telegram while CUET-level interactive mocks launch right here.</p>
+              <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-full js-tg-link">
+                open telegram channel ↗
+              </a>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn-pill btn-outline btn-full js-wa-link" id="sidebarWaBtn" hidden>
+                follow whatsapp channel ↗
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIND COMBO VIEW (mirrors Find Your Lane) -->
+    <section id="view-combo" class="view" aria-label="Find Your CUET Combo">
+      <div class="container">
+        <div class="combo-wrap" id="comboContainer"></div>
+      </div>
+    </section>
+
+    <!-- FAQS VIEW -->
+    <section id="view-faqs" class="view" aria-label="FAQs">
+      <div class="container">
+        <div class="faqs-layout">
+          <aside class="faqs-side">
+            <span class="script-eyebrow">asked by students like you</span>
+            <h1 class="page-title">FAQs.</h1>
+
+            <div class="search-box">
+              <span aria-hidden="true">🔍</span>
+              <input type="search" id="faqSearch" placeholder="search, e.g. 2027 syllabus" aria-label="Search FAQs" />
+            </div>
+
+            <div class="filter-row" id="faqFilters"></div>
+
+            <div class="faq-mascot-box">
+              <span class="faq-mascot-emoji" aria-hidden="true">🎯</span>
+              <p>Still have a doubt or want to suggest a free teacher?</p>
+              <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-sm js-tg-link">
+                ask on telegram ↗
+              </a>
+            </div>
+          </aside>
+
+          <div class="faqs-list" id="faqList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Desktop Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="#home" class="brand-logo" data-nav="home">
+        <span class="brand-badge" aria-hidden="true">🎯</span>
+        <span class="brand-word">
+          <span class="brand-main">CUET</span>
+          <span class="brand-script">buddy</span>
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#board" data-nav="board">Board</a>
+        <a href="#roadmap" data-nav="roadmap">Roadmap</a>
+        <a href="#combo" data-nav="combo">Find Combo</a>
+        <a href="#faqs" data-nav="faqs">FAQs</a>
+        <a href="https://t.me/cuetbuddyofficial" target="_blank" rel="noopener noreferrer" class="js-tg-link">Telegram ↗</a>
+      </div>
+      <p class="footer-note">Built free for CUET aspirants · Always cross-check final rules with official NTA &amp; university bulletins.</p>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Bottom Dock -->
+  <nav class="mobile-dock" aria-label="Mobile Navigation">
+    <a href="#home" class="dock-item active" data-nav="home">
+      <span class="dock-icon" aria-hidden="true">🏠</span>
+      <span class="dock-label">Home</span>
+    </a>
+    <a href="#board" class="dock-item" data-nav="board">
+      <span class="dock-icon" aria-hidden="true">📌</span>
+      <span class="dock-label">Board</span>
+    </a>
+    <a href="#roadmap" class="dock-item" data-nav="roadmap">
+      <span class="dock-icon" aria-hidden="true">🗺️</span>
+      <span class="dock-label">Roadmap</span>
+    </a>
+    <a href="#combo" class="dock-item" data-nav="combo">
+      <span class="dock-icon" aria-hidden="true">🧭</span>
+      <span class="dock-label">Combo</span>
+    </a>
+    <a href="#faqs" class="dock-item" data-nav="faqs">
+      <span class="dock-icon" aria-hidden="true">❓</span>
+      <span class="dock-label">FAQs</span>
+    </a>
+  </nav>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./subjects-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
