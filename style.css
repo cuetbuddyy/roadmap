@@ -1129,12 +1129,14 @@ button {
 }
 
 /* Roadmap View */
-.segmented-pill {
-  display: inline-flex;
+..segmented-pill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px;
+  border-radius: 18px;
+  padding: 6px;
   max-width: 100%;
 }
 
