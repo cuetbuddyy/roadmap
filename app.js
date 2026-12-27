@@ -57,7 +57,6 @@
       .replace(/'/g, "&#039;");
   }
 
-  // Local device date helpers (resets at midnight in student's local timezone, e.g. IST)
   function getLocalDateStr(dateObj = new Date()) {
     const y = dateObj.getFullYear();
     const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -89,7 +88,6 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
   }
 
-  // Hydrate brand & founder links
   function initBrandLinks() {
     document.querySelectorAll(".js-tg-link").forEach((a) => {
       a.setAttribute("href", DATA.brand.telegramUrl);
@@ -120,7 +118,7 @@
     }
   }
 
-  // Router (hash-based SPA navigation)
+  // Router
   const VALID_VIEWS = ["home", "board", "roadmap", "combo", "faqs"];
 
   function navigateTo(viewName) {
@@ -147,6 +145,43 @@
 
   window.addEventListener("hashchange", syncRouteFromHash);
 
+  function openSubjectRoadmap(subjectId) {
+    if (!DATA.roadmaps[subjectId]) return;
+    currentRmTab = subjectId;
+    renderRoadmapTabs();
+    renderRoadmap();
+    window.location.hash = "#roadmap";
+  }
+
+  // Builds serial-wise Roadmap tabs for every live subject
+  function renderRoadmapTabs() {
+    const container = document.querySelector(".segmented-pill");
+    if (!container) return;
+
+    const liveSubjects = DATA.subjects.filter((s) => Boolean(DATA.roadmaps[s.id]));
+    if (!DATA.roadmaps[currentRmTab] && liveSubjects.length > 0) {
+      currentRmTab = liveSubjects[0].id;
+    }
+
+    container.innerHTML = liveSubjects
+      .map(
+        (s, idx) => `
+        <button type="button" class="seg-btn ${currentRmTab === s.id ? "active" : ""}" data-rm-tab="${escapeHtml(s.id)}">
+          ${idx + 1}. ${escapeHtml(s.name)}
+        </button>
+      `
+      )
+      .join("");
+
+    container.querySelectorAll("[data-rm-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentRmTab = btn.getAttribute("data-rm-tab");
+        renderRoadmapTabs();
+        renderRoadmap();
+      });
+    });
+  }
+
   // Daily Habit Helpers
   function isHabitDoneToday(habitId) {
     const h = state.habits[habitId];
@@ -172,7 +207,6 @@
     const current = state.habits[habitId] || { streak: 0, bestStreak: 0, lastDate: "" };
 
     if (current.lastDate === today) {
-      // Exact undo for accidental same-day clicks
       state.habits[habitId] = {
         streak: current.prevStreak || 0,
         bestStreak: current.prevBest || 0,
@@ -198,7 +232,6 @@
     renderPinnedBoard();
   }
 
-  // One-time syllabus milestone progress (excludes daily habits)
   function getSubjectProgress(subjectId) {
     const rm = DATA.roadmaps[subjectId];
     if (!rm) return { done: 0, total: 0, pct: 0 };
@@ -215,7 +248,6 @@
     return { done, total, pct };
   }
 
-  // Daily habit stats
   function getSubjectHabitStats(subjectId) {
     const rm = DATA.roadmaps[subjectId];
     if (!rm) return { doneToday: 0, totalDaily: 0, topActiveStreak: 0, topBestStreak: 0 };
@@ -255,18 +287,18 @@
         <div class="empty-board">
           <div class="empty-emoji" aria-hidden="true">🎯</div>
           <h2>your board is empty.</h2>
-          <p>Pin your CUET subjects below and track free YouTube progress right on your phone.</p>
-          <div class="hero-ctas" style="justify-content:center;">
-            <button type="button" class="btn-pill btn-yellow btn-sm" id="emptyPinEnglishBtn">
-              + pin English (live)
-            </button>
-            <a href="#combo" class="btn-pill btn-dark btn-sm">find your combo →</a>
-          </div>
+          <p>All 20 subjects are live below—pin your CUET subjects to track progress right on your device.</p>
+          <button type="button" class="btn-pill btn-yellow btn-sm" id="emptyBrowseBtn">
+            browse all subjects ↓
+          </button>
         </div>
       `;
-      const btn = document.getElementById("emptyPinEnglishBtn");
-      if (btn) {
-        btn.addEventListener("click", () => togglePinSubject("english"));
+      const browseBtn = document.getElementById("emptyBrowseBtn");
+      if (browseBtn) {
+        browseBtn.addEventListener("click", () => {
+          const target = document.getElementById("popularPicksSection");
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        });
       }
       return;
     }
@@ -277,7 +309,7 @@
           .map((sub) => {
             const prog = getSubjectProgress(sub.id);
             const hStats = getSubjectHabitStats(sub.id);
-            const isLive = sub.status === "live";
+            const isLive = Boolean(DATA.roadmaps[sub.id]);
             return `
               <article class="pinned-card tint-${escapeHtml(sub.color)}">
                 <div class="pinned-top">
@@ -304,22 +336,19 @@
                     ${
                       hStats.totalDaily > 0
                         ? `<div class="pinned-habit-row">
-                            <span>🔄 Today: ${hStats.doneToday}/${hStats.totalDaily} RC habits</span>
+                            <span>🔄 Today: ${hStats.doneToday}/${hStats.totalDaily} daily habit${hStats.totalDaily > 1 ? "s" : ""}</span>
                             <span>${hStats.topActiveStreak > 0 ? `🔥 ${hStats.topActiveStreak}d streak` : "resets midnight"}</span>
                           </div>`
                         : ""
                     }
                   </div>
-                  <a href="#roadmap" class="btn-pill btn-dark btn-sm" style="align-self:flex-start;">
+                  <button type="button" class="btn-pill btn-dark btn-sm" data-open-rm="${escapeHtml(sub.id)}" style="align-self:flex-start;">
                     open roadmap →
-                  </a>
+                  </button>
                 `
                     : `
-                  <p style="margin:0;font-size:0.86rem;color:rgba(23,23,23,0.75);">
-                    Vote on Telegram so this roadmap drops next.
-                  </p>
                   <a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-sm" style="align-self:flex-start;">
-                    vote on telegram ↗
+                    join telegram ↗
                   </a>
                 `
                 }
@@ -333,6 +362,12 @@
     container.querySelectorAll("[data-unpin]").forEach((btn) => {
       btn.addEventListener("click", () => {
         togglePinSubject(btn.getAttribute("data-unpin"));
+      });
+    });
+
+    container.querySelectorAll("[data-open-rm]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openSubjectRoadmap(btn.getAttribute("data-open-rm"));
       });
     });
   }
@@ -365,14 +400,13 @@
 
     const list = DATA.subjects.filter((s) => {
       if (currentCategory === "all") return true;
-      if (currentCategory === "live now") return s.status === "live";
+      if (currentCategory === "live now") return Boolean(DATA.roadmaps[s.id]);
       return s.category === currentCategory;
     });
 
     grid.innerHTML = list
       .map((s) => {
         const pinned = state.pinned.includes(s.id);
-        const isLive = s.status === "live";
         return `
           <article class="sticky-card tint-${escapeHtml(s.color)}" style="--tilt:${escapeHtml(s.tilt)};">
             <span class="tape"></span>
@@ -383,15 +417,9 @@
             <span class="card-foot">${escapeHtml(s.foot)}</span>
             <div class="card-bottom">
               <span class="card-meta-sm">${escapeHtml(s.meta)}</span>
-              ${
-                isLive
-                  ? `<button type="button" class="card-pill-btn ${pinned ? "is-added" : ""}" data-pin="${escapeHtml(s.id)}">
-                      ${pinned ? "✓ added" : "+ add"}
-                     </button>`
-                  : `<a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer" class="card-pill-btn">
-                      vote ↗
-                     </a>`
-              }
+              <button type="button" class="card-pill-btn ${pinned ? "is-added" : ""}" data-pin="${escapeHtml(s.id)}">
+                ${pinned ? "✓ added" : "+ add"}
+              </button>
             </div>
           </article>
         `;
@@ -421,22 +449,6 @@
   }
 
   // ROADMAP VIEW
-  function renderUpNext() {
-    const ul = document.getElementById("upNextList");
-    if (!ul) return;
-    const soon = DATA.subjects.filter((s) => s.status === "soon").slice(0, 6);
-    ul.innerHTML = soon
-      .map(
-        (s) => `
-        <li>
-          <span>${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</span>
-          <span class="tag-soon">poll</span>
-        </li>
-      `
-      )
-      .join("");
-  }
-
   function renderModuleItems(items) {
     const dailyItems = items.filter((item) => item.type === "daily");
     const milestoneItems = items.filter((item) => item.type !== "daily");
@@ -513,43 +525,14 @@
     const panel = document.getElementById("roadmapMainPanel");
     if (!panel) return;
 
-    if (currentRmTab === "upcoming") {
-      const soon = DATA.subjects.filter((s) => s.status === "soon");
-      panel.innerHTML = `
-        <div class="module-card">
-          <span class="script-eyebrow">rolling drops</span>
-          <h2 style="margin:0 0 8px;font-size:1.8rem;font-weight:800;letter-spacing:-0.03em;">coming soon roadmaps.</h2>
-          <p style="margin:0 0 18px;color:var(--muted);font-size:0.94rem;">
-            We drop 1–2 new zero-cost subject roadmaps every couple of days—starting with the top-voted subjects on <strong>${escapeHtml(DATA.brand.telegramHandle)}</strong>.
-          </p>
-          <div class="sticky-grid">
-            ${soon
-              .map(
-                (s) => `
-                <article class="sticky-card tint-${escapeHtml(s.color)}" style="--tilt:${escapeHtml(s.tilt)};">
-                  <span class="tape"></span>
-                  <span class="card-sticker" aria-hidden="true">${escapeHtml(s.emoji)}</span>
-                  <span class="card-title-chip">${escapeHtml(s.name)}</span>
-                  <span class="card-script">vote next</span>
-                  <span class="card-foot">${escapeHtml(s.foot)}</span>
-                  <div class="card-bottom">
-                    <span class="card-meta-sm">${escapeHtml(s.category)}</span>
-                    <a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer" class="card-pill-btn">vote ↗</a>
-                  </div>
-                </article>
-              `
-              )
-              .join("")}
-          </div>
-        </div>
-      `;
-      return;
-    }
+    const rm = DATA.roadmaps[currentRmTab] || DATA.roadmaps[Object.keys(DATA.roadmaps)[0]];
+    if (!rm) return;
 
-    const rm = DATA.roadmaps.english;
-    const prog = getSubjectProgress("english");
-    const hStats = getSubjectHabitStats("english");
-    const isPinned = state.pinned.includes("english");
+    const subMeta = DATA.subjects.find((s) => s.id === rm.id);
+    const shortName = subMeta ? subMeta.name : rm.title;
+    const prog = getSubjectProgress(rm.id);
+    const hStats = getSubjectHabitStats(rm.id);
+    const isPinned = state.pinned.includes(rm.id);
 
     panel.innerHTML = `
       <div class="rm-hero-card">
@@ -561,7 +544,7 @@
               <span class="tag-chip">${escapeHtml(rm.timeline)}</span>
               <span class="tag-chip">${escapeHtml(rm.marks)}</span>
             </div>
-            <h2>📖 ${escapeHtml(rm.title)}</h2>
+            <h2>${escapeHtml(rm.emoji || "📖")} ${escapeHtml(rm.title)}</h2>
             <p>${escapeHtml(rm.summary)}</p>
           </div>
           <div class="rm-actions-inline">
@@ -581,7 +564,7 @@
           ${
             hStats.totalDaily > 0
               ? `<div class="rm-habit-summary">
-                  <span>🔄 Daily RC habits: ${hStats.doneToday} / ${hStats.totalDaily} done today</span>
+                  <span>🔄 Daily habits: ${hStats.doneToday} / ${hStats.totalDaily} done today</span>
                   <span class="streak-badge-inline ${hStats.topActiveStreak > 0 ? "is-hot" : ""}">
                     ${
                       hStats.topActiveStreak > 0
@@ -633,7 +616,7 @@
       </div>
 
       <div class="tips-section">
-        <span class="script-eyebrow">2–3 month self-paced plan</span>
+        <span class="script-eyebrow">suggested pace</span>
         <h3 class="section-title">suggested syllabus pace.</h3>
         <div class="pace-grid">
           ${rm.pacePlan
@@ -651,23 +634,23 @@
       </div>
 
       <div style="margin-top:20px;display:flex;justify-content:flex-end;">
-        <button type="button" class="btn-pill btn-outline btn-sm" id="resetEnglishBtn">reset English checklist</button>
+        <button type="button" class="btn-pill btn-outline btn-sm" id="resetSubjectBtn">reset ${escapeHtml(shortName)} checklist</button>
       </div>
     `;
 
     const rmPinBtn = document.getElementById("rmPinBtn");
     if (rmPinBtn) {
       rmPinBtn.addEventListener("click", () => {
-        togglePinSubject("english");
+        togglePinSubject(rm.id);
         renderRoadmap();
       });
     }
 
-    const resetBtn = document.getElementById("resetEnglishBtn");
+    const resetBtn = document.getElementById("resetSubjectBtn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         const ok = window.confirm(
-          "Reset all one-time English syllabus ticks?\n\nYour daily RC streaks will stay safe."
+          `Reset all one-time ${shortName} syllabus ticks?\n\nYour daily streaks will stay safe.`
         );
         if (!ok) return;
         rm.modules.forEach((m) =>
@@ -680,7 +663,7 @@
         saveState();
         renderRoadmap();
         renderPinnedBoard();
-        showToast("English syllabus checklist reset");
+        showToast(`${shortName} checklist reset`);
       });
     }
 
@@ -702,18 +685,6 @@
 
     panel.querySelectorAll(".check-link").forEach((link) => {
       link.addEventListener("click", (e) => e.stopPropagation());
-    });
-  }
-
-  function initRoadmapTabs() {
-    document.querySelectorAll("[data-rm-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentRmTab = btn.getAttribute("data-rm-tab");
-        document.querySelectorAll("[data-rm-tab]").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
-        renderRoadmap();
-      });
     });
   }
 
@@ -764,7 +735,7 @@
     if (ans.goal === "mgmt") {
       chips.push("📐 Maths / Applied Maths", "🧠 General Aptitude Test (GAT)");
       note =
-        "For programs like DU BMS/BBA/BFIA, Language + Mathematics/Applied Maths + GAT has been the core combo. Start English today while voting for GAT & Maths next on Telegram.";
+        "For programs like DU BMS/BBA/BFIA, Language + Mathematics/Applied Maths + GAT has been the core combo. All three roadmaps are live right now!";
     } else if (ans.goal === "bcom") {
       chips.push("🧾 Accountancy OR Maths/Applied", "📈 Economics", "💼 Business Studies");
       note =
@@ -868,24 +839,16 @@
           ${escapeHtml(rec.note)}
         </p>
         <div class="hero-ctas">
-          <a href="#roadmap" class="btn-pill btn-yellow btn-sm" id="comboStartEngBtn">
-            start English roadmap →
+          <a href="#board" class="btn-pill btn-yellow btn-sm" data-nav="board">
+            open all subjects →
           </a>
           <a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-sm">
-            vote your domains on TG ↗
+            free guidance on TG ↗
           </a>
           <button type="button" class="btn-pill btn-outline btn-sm" id="retakeQuizBtn">retake</button>
         </div>
       </div>
     `;
-    document.getElementById("comboStartEngBtn").addEventListener("click", () => {
-      if (!state.pinned.includes("english")) {
-        state.pinned.push("english");
-        saveState();
-        renderPinnedBoard();
-        renderSubjectsCatalog();
-      }
-    });
     document.getElementById("retakeQuizBtn").addEventListener("click", () => {
       quizStep = 1;
       quizAnswers = {};
@@ -1002,7 +965,6 @@
     }
   }
 
-  // Auto-refresh daily habit buttons when a student returns after midnight
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       renderRoadmap();
@@ -1010,7 +972,6 @@
     }
   });
 
-  // Quick Add Scroll button
   const jumpBtn = document.getElementById("jumpToPicksBtn");
   if (jumpBtn) {
     jumpBtn.addEventListener("click", () => {
@@ -1024,8 +985,7 @@
   renderPinnedBoard();
   renderSubjectFilters();
   renderSubjectsCatalog();
-  renderUpNext();
-  initRoadmapTabs();
+  renderRoadmapTabs();
   renderRoadmap();
   initCalculator();
   renderComboView();
