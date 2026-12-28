@@ -111,7 +111,7 @@
       document.querySelectorAll(".js-wa-link").forEach((a) => {
         a.setAttribute("href", DATA.brand.whatsappUrl);
       });
-      ["homeWaWrap", "bannerWaBtn", "sidebarWaBtn", "headerWaBtn", "footerWaLink"].forEach((id) => {
+      ["bannerWaBtn", "sidebarWaBtn", "footerWaLink"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.hidden = false;
       });
@@ -153,7 +153,7 @@
     window.location.hash = "#roadmap";
   }
 
-  // Builds serial-wise Roadmap tabs for every live subject
+  // Serial-wise 20-subject bar at top of Roadmap
   function renderRoadmapTabs() {
     const container = document.querySelector(".segmented-pill");
     if (!container) return;
@@ -182,7 +182,7 @@
     });
   }
 
-  // Daily Habit Helpers
+  // Daily Habit Helpers (English RC Only)
   function isHabitDoneToday(habitId) {
     const h = state.habits[habitId];
     return Boolean(h && h.lastDate === getLocalDateStr());
@@ -196,32 +196,23 @@
     return h.lastDate === today || h.lastDate === yest ? h.streak || 0 : 0;
   }
 
-  function getBestStreak(habitId) {
-    const h = state.habits[habitId];
-    return h ? h.bestStreak || 0 : 0;
-  }
-
   function toggleDailyHabit(habitId) {
     const today = getLocalDateStr();
     const yest = getYesterdayStr();
-    const current = state.habits[habitId] || { streak: 0, bestStreak: 0, lastDate: "" };
+    const current = state.habits[habitId] || { streak: 0, lastDate: "" };
 
     if (current.lastDate === today) {
       state.habits[habitId] = {
         streak: current.prevStreak || 0,
-        bestStreak: current.prevBest || 0,
         lastDate: current.prevDate || ""
       };
       showToast("Daily tick undone");
     } else {
       const nextStreak = current.lastDate === yest ? (current.streak || 0) + 1 : 1;
-      const nextBest = Math.max(current.bestStreak || 0, nextStreak);
       state.habits[habitId] = {
         streak: nextStreak,
-        bestStreak: nextBest,
         lastDate: today,
         prevStreak: current.streak || 0,
-        prevBest: current.bestStreak || 0,
         prevDate: current.lastDate || ""
       };
       showToast(`Done today! 🔥 ${nextStreak}-day streak`);
@@ -234,37 +225,25 @@
 
   function getSubjectProgress(subjectId) {
     const rm = DATA.roadmaps[subjectId];
-    if (!rm) return { done: 0, total: 0, pct: 0 };
-    let total = 0;
-    let done = 0;
-    rm.modules.forEach((mod) => {
-      mod.checklist.forEach((item) => {
-        if (item.type === "daily") return;
-        total += 1;
-        if (state.checked[item.id]) done += 1;
-      });
-    });
+    if (!rm || !Array.isArray(rm.tracker)) return { done: 0, total: 0, pct: 0 };
+    const total = rm.tracker.length;
+    const done = rm.tracker.filter((item) => Boolean(state.checked[item.id])).length;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     return { done, total, pct };
   }
 
   function getSubjectHabitStats(subjectId) {
     const rm = DATA.roadmaps[subjectId];
-    if (!rm) return { doneToday: 0, totalDaily: 0, topActiveStreak: 0, topBestStreak: 0 };
-    let totalDaily = 0;
+    if (!rm || !Array.isArray(rm.dailyHabits) || rm.dailyHabits.length === 0) {
+      return { doneToday: 0, totalDaily: 0, topActiveStreak: 0 };
+    }
     let doneToday = 0;
     let topActiveStreak = 0;
-    let topBestStreak = 0;
-    rm.modules.forEach((mod) => {
-      mod.checklist.forEach((item) => {
-        if (item.type !== "daily") return;
-        totalDaily += 1;
-        if (isHabitDoneToday(item.id)) doneToday += 1;
-        topActiveStreak = Math.max(topActiveStreak, getActiveStreak(item.id));
-        topBestStreak = Math.max(topBestStreak, getBestStreak(item.id));
-      });
+    rm.dailyHabits.forEach((item) => {
+      if (isHabitDoneToday(item.id)) doneToday += 1;
+      topActiveStreak = Math.max(topActiveStreak, getActiveStreak(item.id));
     });
-    return { doneToday, totalDaily, topActiveStreak, topBestStreak };
+    return { doneToday, totalDaily: rm.dailyHabits.length, topActiveStreak };
   }
 
   // BOARD VIEW
@@ -309,7 +288,6 @@
           .map((sub) => {
             const prog = getSubjectProgress(sub.id);
             const hStats = getSubjectHabitStats(sub.id);
-            const isLive = Boolean(DATA.roadmaps[sub.id]);
             return `
               <article class="pinned-card tint-${escapeHtml(sub.color)}">
                 <div class="pinned-top">
@@ -317,41 +295,31 @@
                     <span aria-hidden="true">${escapeHtml(sub.emoji)}</span>
                     <div>
                       <h3>${escapeHtml(sub.name)}</h3>
-                      <div class="pinned-sub">${escapeHtml(isLive ? "Live · Free Roadmap" : "Coming Soon")}</div>
+                      <div class="pinned-sub">Live · Free Roadmap</div>
                     </div>
                   </div>
                   <button type="button" class="unpin-btn" data-unpin="${escapeHtml(sub.id)}" title="Remove from board" aria-label="Remove ${escapeHtml(sub.name)}">×</button>
                 </div>
-                ${
-                  isLive
-                    ? `
-                  <div>
-                    <div class="progress-label">
-                      <span>${prog.done} of ${prog.total} milestones done</span>
-                      <span>${prog.pct}%</span>
-                    </div>
-                    <div class="progress-track" style="margin-top:6px;">
-                      <div class="progress-fill" style="width:${prog.pct}%"></div>
-                    </div>
-                    ${
-                      hStats.totalDaily > 0
-                        ? `<div class="pinned-habit-row">
-                            <span>🔄 Today: ${hStats.doneToday}/${hStats.totalDaily} daily habit${hStats.totalDaily > 1 ? "s" : ""}</span>
-                            <span>${hStats.topActiveStreak > 0 ? `🔥 ${hStats.topActiveStreak}d streak` : "resets midnight"}</span>
-                          </div>`
-                        : ""
-                    }
+                <div>
+                  <div class="progress-label">
+                    <span>${prog.done} of${prog.total} done</span>
+                    <span>${prog.pct}%</span>
                   </div>
-                  <button type="button" class="btn-pill btn-dark btn-sm" data-open-rm="${escapeHtml(sub.id)}" style="align-self:flex-start;">
-                    open roadmap →
-                  </button>
-                `
-                    : `
-                  <a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-sm" style="align-self:flex-start;">
-                    join telegram ↗
-                  </a>
-                `
-                }
+                  <div class="progress-track" style="margin-top:6px;">
+                    <div class="progress-fill" style="width:${prog.pct}%"></div>
+                  </div>
+                  ${
+                    hStats.totalDaily > 0
+                      ? `<div class="pinned-habit-row">
+                          <span>🔄 Today: ${hStats.doneToday}/${hStats.totalDaily} RC drill</span>
+                          <span>${hStats.topActiveStreak > 0 ? `🔥 ${hStats.topActiveStreak}d streak` : "resets midnight"}</span>
+                        </div>`
+                      : ""
+                  }
+                </div>
+                <button type="button" class="btn-pill btn-dark btn-sm" data-open-rm="${escapeHtml(sub.id)}" style="align-self:flex-start;">
+                  open roadmap →
+                </button>
               </article>
             `;
           })
@@ -360,15 +328,11 @@
     `;
 
     container.querySelectorAll("[data-unpin]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        togglePinSubject(btn.getAttribute("data-unpin"));
-      });
+      btn.addEventListener("click", () => togglePinSubject(btn.getAttribute("data-unpin")));
     });
 
     container.querySelectorAll("[data-open-rm]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        openSubjectRoadmap(btn.getAttribute("data-open-rm"));
-      });
+      btn.addEventListener("click", () => openSubjectRoadmap(btn.getAttribute("data-open-rm")));
     });
   }
 
@@ -400,7 +364,6 @@
 
     const list = DATA.subjects.filter((s) => {
       if (currentCategory === "all") return true;
-      if (currentCategory === "live now") return Boolean(DATA.roadmaps[s.id]);
       return s.category === currentCategory;
     });
 
@@ -427,9 +390,7 @@
       .join("");
 
     grid.querySelectorAll("[data-pin]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        togglePinSubject(btn.getAttribute("data-pin"));
-      });
+      btn.addEventListener("click", () => togglePinSubject(btn.getAttribute("data-pin")));
     });
   }
 
@@ -448,79 +409,7 @@
     renderSubjectsCatalog();
   }
 
-  // ROADMAP VIEW
-  function renderModuleItems(items) {
-    const dailyItems = items.filter((item) => item.type === "daily");
-    const milestoneItems = items.filter((item) => item.type !== "daily");
-
-    let html = "";
-
-    if (dailyItems.length > 0) {
-      html += `
-        <div class="daily-list">
-          ${dailyItems
-            .map((item) => {
-              const doneToday = isHabitDoneToday(item.id);
-              const streak = getActiveStreak(item.id);
-              const best = getBestStreak(item.id);
-              const streakLabel =
-                streak > 0
-                  ? `🔥 ${streak}-day streak`
-                  : "0-day streak · start today";
-              return `
-                <div class="daily-item ${doneToday ? "is-done" : ""}">
-                  <div class="daily-body">
-                    <div class="daily-meta-row">
-                      <span class="daily-chip">daily habit</span>
-                      <span class="daily-streak-pill ${streak > 0 ? "" : "is-idle"}">${escapeHtml(streakLabel)}</span>
-                      ${best > streak ? `<span class="daily-best-text">Best: ${best}d</span>` : ""}
-                    </div>
-                    <span class="check-text">${escapeHtml(item.text)}</span>
-                    ${
-                      item.linkUrl
-                        ? `<a href="${escapeHtml(item.linkUrl)}" target="_blank" rel="noopener noreferrer" class="check-link">${escapeHtml(item.linkLabel)}</a>`
-                        : ""
-                    }
-                  </div>
-                  <button type="button" class="daily-btn ${doneToday ? "is-done" : ""}" data-habit="${escapeHtml(item.id)}" aria-pressed="${doneToday ? "true" : "false"}">
-                    ${doneToday ? "✓ Done today" : "Mark Today Done"}
-                  </button>
-                </div>
-              `;
-            })
-            .join("")}
-        </div>
-      `;
-    }
-
-    if (milestoneItems.length > 0) {
-      html += `
-        <div class="checklist" ${dailyItems.length > 0 ? 'style="margin-top:12px;"' : ""}>
-          ${milestoneItems
-            .map((item) => {
-              const done = Boolean(state.checked[item.id]);
-              return `
-                <label class="check-item ${done ? "is-done" : ""}">
-                  <input type="checkbox" data-check="${escapeHtml(item.id)}" ${done ? "checked" : ""} />
-                  <span class="check-body">
-                    <span class="check-text">${escapeHtml(item.text)}</span>
-                    ${
-                      item.linkUrl
-                        ? `<a href="${escapeHtml(item.linkUrl)}" target="_blank" rel="noopener noreferrer" class="check-link">${escapeHtml(item.linkLabel)}</a>`
-                        : ""
-                    }
-                  </span>
-                </label>
-              `;
-            })
-            .join("")}
-        </div>
-      `;
-    }
-
-    return html;
-  }
-
+  // ROADMAP VIEW — OPTION 3 TWO-COLUMN SPLIT
   function renderRoadmap() {
     const panel = document.getElementById("roadmapMainPanel");
     if (!panel) return;
@@ -531,8 +420,74 @@
     const subMeta = DATA.subjects.find((s) => s.id === rm.id);
     const shortName = subMeta ? subMeta.name : rm.title;
     const prog = getSubjectProgress(rm.id);
-    const hStats = getSubjectHabitStats(rm.id);
     const isPinned = state.pinned.includes(rm.id);
+
+    const strategyCardsHtml = (rm.strategies || [])
+      .map(
+        (st) => `
+        <div class="strategy-card tint-${escapeHtml(st.tint || "yellow")}">
+          <span class="strategy-icon" aria-hidden="true">${escapeHtml(st.icon)}</span>
+          <div class="strategy-body">
+            <h4>${escapeHtml(st.title)}</h4>
+            <p>${escapeHtml(st.text)}</p>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    const dailyHtml =
+      Array.isArray(rm.dailyHabits) && rm.dailyHabits.length > 0
+        ? `
+        <div class="daily-list">
+          ${rm.dailyHabits
+            .map((item) => {
+              const doneToday = isHabitDoneToday(item.id);
+              const streak = getActiveStreak(item.id);
+              return `
+                <div class="daily-item ${doneToday ? "is-done" : ""}">
+                  <div>
+                    <div class="daily-meta-row">
+                      <span class="daily-chip">daily habit</span>
+                      <span class="daily-streak-pill ${streak > 0 ? "" : "is-idle"}">
+                        ${streak > 0 ? `🔥 ${streak}-day streak` : "0-day streak"}
+                      </span>
+                    </div>
+                    <span class="check-text">${escapeHtml(item.text)}</span>${
+                      item.linkUrl
+                        ? `<a href="${escapeHtml(item.linkUrl)}" target="_blank" rel="noopener noreferrer" class="check-link">${escapeHtml(item.linkLabel)}</a>`
+                        : ""
+                    }
+                  </div>
+                  <button type="button" class="daily-btn ${doneToday ? "is-done" : ""}" data-habit="${escapeHtml(item.id)}">
+                    ${doneToday ? "✓ Done today" : "Mark Today Done"}
+                  </button>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `
+        : "";
+
+    const trackerHtml = (rm.tracker || [])
+      .map((item) => {
+        const done = Boolean(state.checked[item.id]);
+        return `
+          <label class="check-item ${done ? "is-done" : ""}">
+            <input type="checkbox" data-check="${escapeHtml(item.id)}" ${done ? "checked" : ""} />
+            <span class="check-body">
+              <span class="check-text">${escapeHtml(item.text)}</span>
+              ${
+                item.linkUrl
+                  ? `<a href="${escapeHtml(item.linkUrl)}" target="_blank" rel="noopener noreferrer" class="check-link">${escapeHtml(item.linkLabel)}</a>`
+                  : ""
+              }
+            </span>
+          </label>
+        `;
+      })
+      .join("");
 
     panel.innerHTML = `
       <div class="rm-hero-card">
@@ -553,87 +508,46 @@
             </button>
           </div>
         </div>
-        <div class="rm-progress-box">
-          <div class="progress-label">
-            <span>syllabus milestones: ${prog.done} / ${prog.total} done</span>
-            <span>${prog.pct}%</span>
-          </div>
-          <div class="progress-track" style="margin-top:8px;">
-            <div class="progress-fill" style="width:${prog.pct}%"></div>
-          </div>
-          ${
-            hStats.totalDaily > 0
-              ? `<div class="rm-habit-summary">
-                  <span>🔄 Daily habits: ${hStats.doneToday} / ${hStats.totalDaily} done today</span>
-                  <span class="streak-badge-inline ${hStats.topActiveStreak > 0 ? "is-hot" : ""}">
-                    ${
-                      hStats.topActiveStreak > 0
-                        ? `🔥 ${hStats.topActiveStreak}-day streak`
-                        : hStats.topBestStreak > 0
-                          ? `Best streak: ${hStats.topBestStreak}d`
-                          : "resets at midnight"
-                    }
-                  </span>
-                </div>`
-              : ""
-          }
-        </div>
       </div>
 
-      ${rm.modules
-        .map(
-          (mod) => `
-          <article class="module-card">
-            <div class="module-head">
-              <div>
-                <h3>${escapeHtml(mod.emoji)} ${escapeHtml(mod.title)}</h3>
-                <p class="module-sub">${escapeHtml(mod.subtitle)}</p>
-              </div>
-              <span class="tag-chip module-badge">${escapeHtml(mod.badge)}</span>
+      <div class="rm-split-grid">
+        <!-- Left (Desktop) / Top (Mobile): Non-clickable Strategy Cards -->
+        <div class="split-col">
+          <h3 class="split-heading">💡 How to Study (Strategy)</h3>
+          <div class="strategy-panel">
+            ${strategyCardsHtml}
+            <div class="golden-rule-box">
+              <strong>Golden Rule:</strong> ${escapeHtml(rm.goldenRule)}
             </div>
-            <div class="module-note">${escapeHtml(mod.note)}</div>
-            ${renderModuleItems(mod.checklist)}
-          </article>
-        `
-        )
-        .join("")}
+          </div>
+        </div>
 
-      <div class="tips-section">
-        <span class="script-eyebrow">250/250 exam-day playbook</span>
-        <h3 class="section-title">common traps &amp; high-score tips.</h3>
-        <div class="tips-grid">
-          ${rm.examTips
-            .map(
-              (tip) => `
-              <article class="tip-note">
-                <h4>${escapeHtml(tip.title)}</h4>
-                <p>${escapeHtml(tip.desc)}</p>
-              </article>
-            `
-            )
-            .join("")}
+        <!-- Right (Desktop) / Bottom (Mobile): Checkable Syllabus Tracker -->
+        <div class="split-col">
+          <h3 class="split-heading">✅ Syllabus Tracker</h3>
+          <div class="tracker-panel">
+            <div>
+              <div class="tracker-progress-head">
+                <span>${prog.pct}% Completed</span>
+                <span>${prog.done} / ${prog.total}</span>
+              </div>
+              <div class="tracker-progress-sub">Tick off milestones once completed—these never reset.</div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${prog.pct}%"></div>
+              </div>
+            </div>
+
+            ${dailyHtml}
+            <div class="checklist">${trackerHtml}</div>
+
+            <p class="tracker-footer-note">
+              Free PYQs &amp; mocks launching soon on <a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer">@cuetbuddyofficial</a>
+            </p>
+          </div>
         </div>
       </div>
 
-      <div class="tips-section">
-        <span class="script-eyebrow">suggested pace</span>
-        <h3 class="section-title">suggested syllabus pace.</h3>
-        <div class="pace-grid">
-          ${rm.pacePlan
-            .map(
-              (p) => `
-              <article class="pace-card">
-                <span class="pace-tag">${escapeHtml(p.phase)}</span>
-                <h4>${escapeHtml(p.title)}</h4>
-                <p>${escapeHtml(p.desc)}</p>
-              </article>
-            `
-            )
-            .join("")}
-        </div>
-      </div>
-
-      <div style="margin-top:20px;display:flex;justify-content:flex-end;">
+      <div style="margin-top:18px;display:flex;justify-content:flex-end;">
         <button type="button" class="btn-pill btn-outline btn-sm" id="resetSubjectBtn">reset ${escapeHtml(shortName)} checklist</button>
       </div>
     `;
@@ -649,17 +563,9 @@
     const resetBtn = document.getElementById("resetSubjectBtn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        const ok = window.confirm(
-          `Reset all one-time ${shortName} syllabus ticks?\n\nYour daily streaks will stay safe.`
-        );
+        const ok = window.confirm(`Reset all ${shortName} syllabus ticks?`);
         if (!ok) return;
-        rm.modules.forEach((m) =>
-          m.checklist.forEach((c) => {
-            if (c.type !== "daily") {
-              delete state.checked[c.id];
-            }
-          })
-        );
+        (rm.tracker || []).forEach((c) => delete state.checked[c.id]);
         saveState();
         renderRoadmap();
         renderPinnedBoard();
@@ -668,15 +574,12 @@
     }
 
     panel.querySelectorAll("[data-habit]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        toggleDailyHabit(btn.getAttribute("data-habit"));
-      });
+      btn.addEventListener("click", () => toggleDailyHabit(btn.getAttribute("data-habit")));
     });
 
     panel.querySelectorAll("[data-check]").forEach((cb) => {
       cb.addEventListener("change", () => {
-        const key = cb.getAttribute("data-check");
-        state.checked[key] = cb.checked;
+        state.checked[cb.getAttribute("data-check")] = cb.checked;
         saveState();
         renderRoadmap();
         renderPinnedBoard();
@@ -734,28 +637,23 @@
 
     if (ans.goal === "mgmt") {
       chips.push("📐 Maths / Applied Maths", "🧠 General Aptitude Test (GAT)");
-      note =
-        "For programs like DU BMS/BBA/BFIA, Language + Mathematics/Applied Maths + GAT has been the core combo. All three roadmaps are live right now!";
+      note = "For programs like DU BMS/BBA/BFIA, Language + Mathematics/Applied Maths + GAT has been the core combo. All three roadmaps are live right now!";
     } else if (ans.goal === "bcom") {
       chips.push("🧾 Accountancy OR Maths/Applied", "📈 Economics", "💼 Business Studies");
-      note =
-        "For DU B.Com (Hons), students generally map 1 Language + Accountancy or Maths/Applied Maths + 2 Domain subjects. Verify the latest bulletin before locking your form.";
+      note = "For DU B.Com (Hons), students generally map 1 Language + Accountancy or Maths/Applied Maths + 2 Domain subjects.";
     } else if (ans.goal === "econ") {
       chips.push("📐 Mathematics / Applied Maths", "📈 Economics", "➕ 1 More Class 12 Domain");
-      note =
-        "Economics (Hons) at top central universities typically requires Maths/Applied Maths + Language + 2 Class 12 domain subjects.";
+      note = "Economics (Hons) at top central universities typically requires Maths/Applied Maths + Language + 2 Class 12 domain subjects.";
     } else {
       if (ans.stream === "pcm") chips.push("⚛️ Physics", "🧪 Chemistry", "📐 Mathematics");
       else if (ans.stream === "pcb") chips.push("🧬 Biology", "🧪 Chemistry", "⚛️ Physics");
       else if (ans.stream === "humanities") chips.push("🏛️ Political Science", "📜 History", "➕ 1 Class 12 Domain");
       else chips.push("📈 Economics", "💼 Business Studies", "🧾 Accountancy");
-      note =
-        "For most BA/B.Sc (Hons) routes, match your actual Class 12 board subjects as Domains plus English. Add GAT if targeting BHU/general programs.";
     }
 
     let pace = "30–45 min/day English RCs + 15 min vocab while board exams stay priority.";
-    if (ans.hours === "3-4") pace = "1 hr/day English + 2 hrs Domains/GAT—ideal steady pace to finish cleanly in 2–3 months.";
-    if (ans.hours === "5+") pace = "Deep block routine: daily Afterboards RC, Grammar + Vocab, plus timed Domain MCQs & mistake journal.";
+    if (ans.hours === "3-4") pace = "1 hr/day English + 2 hrs Domains/GAT—ideal steady pace.";
+    if (ans.hours === "5+") pace = "Deep block routine: daily RC, Grammar + Vocab, plus timed Domain MCQs.";
 
     return { chips, note, pace };
   }
@@ -776,9 +674,6 @@
         <button type="button" class="btn-pill btn-dark" id="startQuizBtn">
           chal, shuru karte hain →
         </button>
-        <p style="margin-top:12px;font-size:0.82rem;color:var(--muted);">
-          a planning check, not official eligibility advice. retake anytime.
-        </p>
       `;
       document.getElementById("startQuizBtn").addEventListener("click", () => {
         quizStep = 1;
@@ -839,12 +734,8 @@
           ${escapeHtml(rec.note)}
         </p>
         <div class="hero-ctas">
-          <a href="#board" class="btn-pill btn-yellow btn-sm" data-nav="board">
-            open all subjects →
-          </a>
-          <a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-sm">
-            free guidance on TG ↗
-          </a>
+          <a href="#board" class="btn-pill btn-yellow btn-sm" data-nav="board">open all subjects →</a>
+          <a href="${escapeHtml(DATA.brand.telegramUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-dark btn-sm">free guidance on TG ↗</a>
           <button type="button" class="btn-pill btn-outline btn-sm" id="retakeQuizBtn">retake</button>
         </div>
       </div>
@@ -943,28 +834,6 @@
     });
   }
 
-  // PWA Install Prompt
-  function initInstallPrompt() {
-    const installBtn = document.getElementById("installBtn");
-    let deferredPrompt = null;
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (installBtn) installBtn.hidden = false;
-    });
-
-    if (installBtn) {
-      installBtn.addEventListener("click", async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBtn.hidden = true;
-      });
-    }
-  }
-
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       renderRoadmap();
@@ -992,6 +861,5 @@
   renderFaqFilters();
   renderFaqs();
   initFaqSearch();
-  initInstallPrompt();
   syncRouteFromHash();
 })();
